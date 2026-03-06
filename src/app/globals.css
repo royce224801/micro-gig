@@ -1,0 +1,176 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #6A89A7;
+  --secondary: #BDDDFC;
+  --accent: #88BDF2;
+  --background-dark: #384959;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background-dark);
+  color: var(--secondary);
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Custom scrollbar for dark theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(56, 73, 89, 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* Glassmorphism base classes */
+@layer components {
+  .glass-panel {
+    @apply bg-primary/15 backdrop-blur-xl border border-glass-border rounded-2xl shadow-glass;
+  }
+
+  .glass-card {
+    @apply bg-primary/20 backdrop-blur-lg border border-glass-border rounded-xl shadow-glass-inset;
+  }
+
+  .glass-button {
+    @apply bg-accent/20 hover:bg-accent/40 backdrop-blur-md border border-accent/30 
+           rounded-lg px-4 py-2 transition-all duration-300 hover:shadow-glow;
+  }
+
+  .glass-input {
+    @apply bg-background-dark/50 backdrop-blur-sm border border-glass-border rounded-lg
+           px-4 py-3 text-secondary placeholder:text-secondary/50 
+           focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/50
+           transition-all duration-300;
+  }
+
+  .glow-border {
+    @apply border-accent shadow-glow;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-secondary via-accent to-secondary bg-clip-text text-transparent;
+  }
+
+  /* Skeleton loader styles */
+  .skeleton {
+    @apply bg-primary/30 animate-pulse rounded;
+  }
+
+  /* Aurora background effect */
+  .aurora-bg {
+    background: linear-gradient(
+      -45deg,
+      var(--background-dark),
+      var(--primary),
+      var(--background-dark),
+      var(--accent)
+    );
+    background-size: 400% 400%;
+    animation: aurora 15s ease infinite;
+  }
+
+  /* Bento grid layout */
+  .bento-grid {
+    @apply grid gap-4 auto-rows-[minmax(180px,auto)];
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+
+  .bento-item-span-2 {
+    @apply col-span-1 md:col-span-2;
+  }
+
+  .bento-item-row-span-2 {
+    @apply row-span-2;
+  }
+}
+
+/* Animation keyframes */
+@keyframes aurora {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes beam {
+  0% {
+    opacity: 0;
+    transform: translateY(100%) scaleY(0);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100%) scaleY(0);
+  }
+}
+
+/* Background beams effect */
+.beam {
+  position: absolute;
+  width: 2px;
+  height: 200px;
+  background: linear-gradient(
+    to top,
+    transparent,
+    var(--accent),
+    transparent
+  );
+  animation: beam 3s ease-in-out infinite;
+}
+
+/* Selection styling */
+::selection {
+  background: var(--accent);
+  color: var(--background-dark);
+}
+
+/* Focus visible styles */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Smooth transitions for theme */
+* {
+  transition-property: background-color, border-color, color;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
+}
