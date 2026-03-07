@@ -12,7 +12,7 @@ const config: Config = {
       // Stormy Morning Color Palette
       colors: {
         primary: {
-          DEFAULT: "#6A89A7", // Muted Steel Blue
+          DEFAULT: "#5A7691", // Muted Steel Blue
           50: "#E8EEF3",
           100: "#D1DDE7",
           200: "#A3BBCF",
@@ -25,7 +25,7 @@ const config: Config = {
           900: "#1A2A39",
         },
         secondary: {
-          DEFAULT: "#BDDDFC", // Light Ice Blue
+          DEFAULT: "#9FCBFA", // Light Ice Blue
           50: "#FFFFFF",
           100: "#F5FAFF",
           200: "#E6F2FE",
@@ -38,7 +38,7 @@ const config: Config = {
           900: "#2783F2",
         },
         accent: {
-          DEFAULT: "#88BDF2", // Vibrant Sky Blue
+          DEFAULT: "#5CA3ED", // Vibrant Sky Blue
           50: "#FFFFFF",
           100: "#F0F7FD",
           200: "#D8ECFB",
@@ -51,7 +51,7 @@ const config: Config = {
           900: "#145494",
         },
         "background-dark": {
-          DEFAULT: "#384959", // Deep Slate
+          DEFAULT: "#2D3B48", // Deep Slate
           50: "#8FA3B5",
           100: "#8198AC",
           200: "#6A8399",
@@ -65,9 +65,9 @@ const config: Config = {
         },
         // Semantic colors mapped to theme
         glass: {
-          DEFAULT: "rgba(106, 137, 167, 0.15)",
-          border: "rgba(189, 221, 252, 0.2)",
-          highlight: "rgba(136, 189, 242, 0.3)",
+          DEFAULT: "rgba(90, 118, 145, 0.15)",
+          border: "rgba(159, 203, 250, 0.2)",
+          highlight: "rgba(92, 163, 237, 0.3)",
         },
       },
       backgroundImage: {
@@ -77,13 +77,13 @@ const config: Config = {
         "glass-gradient":
           "linear-gradient(135deg, rgba(106, 137, 167, 0.2) 0%, rgba(56, 73, 89, 0.1) 100%)",
         "aurora-gradient":
-          "linear-gradient(135deg, #384959 0%, #6A89A7 25%, #384959 50%, #88BDF2 75%, #384959 100%)",
+          "linear-gradient(135deg, #2D3B48 0%, #5A7691 25%, #2D3B48 50%, #5CA3ED 75%, #2D3B48 100%)",
       },
       boxShadow: {
-        glass: "0 8px 32px 0 rgba(56, 73, 89, 0.37)",
-        "glass-inset": "inset 0 0 0 1px rgba(189, 221, 252, 0.1)",
-        glow: "0 0 20px rgba(136, 189, 242, 0.4)",
-        "glow-strong": "0 0 40px rgba(136, 189, 242, 0.6)",
+        glass: "0 8px 32px 0 rgba(45, 59, 72, 0.37)",
+        "glass-inset": "inset 0 0 0 1px rgba(159, 203, 250, 0.1)",
+        glow: "0 0 20px rgba(92, 163, 237, 0.4)",
+        "glow-strong": "0 0 40px rgba(92, 163, 237, 0.6)",
       },
       backdropBlur: {
         glass: "10px",
@@ -105,8 +105,8 @@ const config: Config = {
           "50%": { transform: "translateY(-10px)" },
         },
         "pulse-glow": {
-          "0%, 100%": { boxShadow: "0 0 20px rgba(136, 189, 242, 0.4)" },
-          "50%": { boxShadow: "0 0 40px rgba(136, 189, 242, 0.8)" },
+          "0%, 100%": { boxShadow: "0 0 20px rgba(92, 163, 237, 0.4)" },
+          "50%": { boxShadow: "0 0 40px rgba(92, 163, 237, 0.8)" },
         },
         "slide-up": {
           "0%": { transform: "translateY(20px)", opacity: "0" },

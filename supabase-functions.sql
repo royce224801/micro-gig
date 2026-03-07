@@ -1,6 +1,9 @@
 -- Additional functions and views for Micro-Gig Platform
 -- Run this AFTER the main schema
 
+-- Migration: Add repo_url to progress_tracker
+ALTER TABLE progress_tracker ADD COLUMN IF NOT EXISTS repo_url TEXT;
+
 -- Function to get match score between student and internship
 CREATE OR REPLACE FUNCTION getmatchscore(student_id UUID, internship_id UUID)
 RETURNS INTEGER AS $$

@@ -1,23 +1,82 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Building2, Mail, Phone, Globe, MapPin, Edit2, Save } from "lucide-react";
+import { Building2, Mail, Globe, Edit2, Save, Loader2 } from "lucide-react";
 import { GlassCard, Button, Input, Textarea, Avatar } from "@/components/ui";
 import DashboardLayout from "@/components/layout/dashboard-layout";
+import { getCurrentUser, getCompanyProfile, updateCompanyProfile } from "@/lib/dbActions";
 
 export default function CompanyProfile() {
   const [isEditing, setIsEditing] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
   const [profile, setProfile] = useState({
-    companyName: "Tech Solutions Inc.",
-    email: "contact@techsolutions.com",
-    phone: "+1 (555) 123-4567",
-    website: "https://techsolutions.com",
-    location: "San Francisco, CA",
-    description: "We are a leading technology company focused on building innovative solutions for businesses worldwide. Our team is passionate about creating impactful products that solve real-world problems.",
-    industry: "Technology",
-    size: "50-100 employees",
+    companyName: "",
+    email: "",
+    website: "",
+    description: "",
   });
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const { data: user } = await getCurrentUser();
+        if (user) {
+          setUserId(user.id);
+          setProfile((prev) => ({ ...prev, email: user.email || "" }));
+          
+          const { data: companyProfile } = await getCompanyProfile(user.id);
+          if (companyProfile) {
+            setProfile((prev) => ({
+              ...prev,
+              companyName: companyProfile.company_name || "",
+              description: companyProfile.description || "",
+              website: companyProfile.website || "",
+            }));
+          }
+        }
+      } catch (error) {
+        console.error("Error loading profile:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadProfile();
+  }, []);
+
+  const handleSave = async () => {
+    if (!userId) return;
+    setIsSaving(true);
+    try {
+      const { error } = await updateCompanyProfile(userId, {
+        company_name: profile.companyName,
+        description: profile.description,
+        website: profile.website,
+      });
+      if (error) {
+        console.error("Error saving profile:", error);
+        alert("Failed to save profile");
+      } else {
+        setIsEditing(false);
+      }
+    } catch (error) {
+      console.error("Error:", error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <DashboardLayout role="company">
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="w-8 h-8 animate-spin text-accent" />
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout role="company">
@@ -29,14 +88,15 @@ export default function CompanyProfile() {
             <p className="text-secondary/60">Manage your company information</p>
           </div>
           <Button
-            onClick={() => setIsEditing(!isEditing)}
+            onClick={() => isEditing ? handleSave() : setIsEditing(true)}
             variant={isEditing ? "primary" : "secondary"}
             className="flex items-center gap-2"
+            disabled={isSaving}
           >
             {isEditing ? (
               <>
-                <Save className="w-4 h-4" />
-                Save Changes
+                {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                {isSaving ? "Saving..." : "Save Changes"}
               </>
             ) : (
               <>
@@ -69,7 +129,7 @@ export default function CompanyProfile() {
                 ) : (
                   <div>
                     <h2 className="text-xl font-bold text-secondary">{profile.companyName}</h2>
-                    <p className="text-secondary/60">{profile.industry} • {profile.size}</p>
+                    <p className="text-secondary/60">{profile.website || "No website set"}</p>
                   </div>
                 )}
               </div>
@@ -93,12 +153,7 @@ export default function CompanyProfile() {
                     leftIcon={<Mail className="w-4 h-4" />}
                     value={profile.email}
                     onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                  />
-                  <Input
-                    label="Phone"
-                    leftIcon={<Phone className="w-4 h-4" />}
-                    value={profile.phone}
-                    onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                    disabled
                   />
                   <Input
                     label="Website"
@@ -106,30 +161,16 @@ export default function CompanyProfile() {
                     value={profile.website}
                     onChange={(e) => setProfile({ ...profile, website: e.target.value })}
                   />
-                  <Input
-                    label="Location"
-                    leftIcon={<MapPin className="w-4 h-4" />}
-                    value={profile.location}
-                    onChange={(e) => setProfile({ ...profile, location: e.target.value })}
-                  />
                 </>
               ) : (
                 <>
                   <div className="flex items-center gap-3 text-secondary/80">
                     <Mail className="w-5 h-5 text-accent" />
-                    <span>{profile.email}</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-secondary/80">
-                    <Phone className="w-5 h-5 text-accent" />
-                    <span>{profile.phone}</span>
+                    <span>{profile.email || "Not set"}</span>
                   </div>
                   <div className="flex items-center gap-3 text-secondary/80">
                     <Globe className="w-5 h-5 text-accent" />
-                    <span>{profile.website}</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-secondary/80">
-                    <MapPin className="w-5 h-5 text-accent" />
-                    <span>{profile.location}</span>
+                    <span>{profile.website || "Not set"}</span>
                   </div>
                 </>
               )}

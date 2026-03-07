@@ -2,10 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Briefcase, Search, Filter, MapPin, Clock, DollarSign } from "lucide-react";
+import { Briefcase, Search, Filter, MapPin, Clock, DollarSign, Loader2, Check } from "lucide-react";
 import { GlassCard, Button, Input, Badge } from "@/components/ui";
 import DashboardLayout from "@/components/layout/dashboard-layout";
 import { supabase, getMatchScore } from "@/lib/supabase";
+import { applyToInternship } from "@/lib/dbActions";
 
 interface Gig {
   id: string;
@@ -23,6 +24,8 @@ export default function BrowseGigs() {
   const [gigs, setGigs] = useState<Gig[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [studentId, setStudentId] = useState<string | null>(null);
+  const [appliedGigs, setAppliedGigs] = useState<Set<string>>(new Set());
+  const [applyingTo, setApplyingTo] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchGigs = async () => {
@@ -40,6 +43,17 @@ export default function BrowseGigs() {
           if (profile) {
             profileId = (profile as any).id;
             setStudentId((profile as any).id);
+          }
+
+          // Fetch existing applications
+          if (profileId) {
+            const { data: applications } = await supabase
+              .from("applications")
+              .select("internship_id")
+              .eq("student_id", profileId);
+            if (applications) {
+              setAppliedGigs(new Set(applications.map((a: any) => a.internship_id)));
+            }
           }
         }
 
@@ -87,6 +101,21 @@ export default function BrowseGigs() {
 
     fetchGigs();
   }, []);
+
+  const handleApply = async (gigId: string) => {
+    if (!studentId) {
+      alert("Please complete your profile first");
+      return;
+    }
+    setApplyingTo(gigId);
+    const { error } = await applyToInternship(gigId, studentId);
+    if (error) {
+      alert("Failed to apply: " + error);
+    } else {
+      setAppliedGigs(prev => new Set(Array.from(prev).concat(gigId)));
+    }
+    setApplyingTo(null);
+  };
 
   const filteredGigs = gigs.filter(gig =>
     gig.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -169,7 +198,20 @@ export default function BrowseGigs() {
                   ))}
                 </div>
 
-                <Button className="w-full">Apply Now</Button>
+                <Button 
+                  className="w-full"
+                  onClick={() => handleApply(gig.id)}
+                  disabled={appliedGigs.has(gig.id) || applyingTo === gig.id}
+                  variant={appliedGigs.has(gig.id) ? "secondary" : "primary"}
+                >
+                  {applyingTo === gig.id ? (
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Applying...</>
+                  ) : appliedGigs.has(gig.id) ? (
+                    <><Check className="w-4 h-4 mr-2" />Applied</>
+                  ) : (
+                    "Apply Now"
+                  )}
+                </Button>
               </GlassCard>
             </motion.div>
           ))

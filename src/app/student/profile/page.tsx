@@ -1,28 +1,105 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { User, Mail, Phone, MapPin, Edit2, Save, Github, Linkedin, Globe } from "lucide-react";
+import { User, Mail, Edit2, Save, Github, Linkedin, Globe, Loader2, GraduationCap } from "lucide-react";
 import { GlassCard, Button, Input, Textarea, Avatar, Badge } from "@/components/ui";
 import DashboardLayout from "@/components/layout/dashboard-layout";
+import { getCurrentUser, getStudentProfile, updateStudentProfile, getStudentSkills } from "@/lib/dbActions";
 
 export default function StudentProfile() {
   const [isEditing, setIsEditing] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
   const [profile, setProfile] = useState({
-    name: "John Doe",
-    email: "john.doe@email.com",
-    phone: "+1 (555) 987-6543",
-    location: "New York, NY",
-    bio: "Passionate software engineering student with a focus on full-stack development. I love building products that make a difference and am always eager to learn new technologies.",
-    university: "MIT",
-    major: "Computer Science",
-    graduationYear: "2027",
-    github: "johndoe",
-    linkedin: "johndoe",
-    portfolio: "johndoe.dev",
+    name: "",
+    email: "",
+    bio: "",
+    university: "",
+    major: "",
+    graduationYear: "",
+    github: "",
+    linkedin: "",
+    portfolio: "",
+    resumeUrl: "",
   });
+  const [skills, setSkills] = useState<string[]>([]);
 
-  const skills = ["React", "TypeScript", "Node.js", "Python", "SQL", "Figma", "Git"];
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const { data: user } = await getCurrentUser();
+        if (user) {
+          setUserId(user.id);
+          setProfile((prev) => ({ ...prev, email: user.email || "" }));
+          
+          const { data: studentProfile } = await getStudentProfile(user.id);
+          if (studentProfile) {
+            setProfile((prev) => ({
+              ...prev,
+              name: studentProfile.full_name || "",
+              bio: studentProfile.bio || "",
+              university: studentProfile.university || "",
+              major: studentProfile.major || "",
+              graduationYear: studentProfile.graduation_year?.toString() || "",
+              github: studentProfile.github_url || "",
+              linkedin: studentProfile.linkedin_url || "",
+              portfolio: studentProfile.portfolio_url || "",
+              resumeUrl: studentProfile.resume_url || "",
+            }));
+          }
+          
+          const { data: studentSkills } = await getStudentSkills(user.id);
+          if (studentSkills) {
+            setSkills(studentSkills.map((s: any) => s.skills?.skill_name || "").filter(Boolean));
+          }
+        }
+      } catch (error) {
+        console.error("Error loading profile:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadProfile();
+  }, []);
+
+  const handleSave = async () => {
+    if (!userId) return;
+    setIsSaving(true);
+    try {
+      const { error } = await updateStudentProfile(userId, {
+        full_name: profile.name,
+        bio: profile.bio,
+        university: profile.university,
+        major: profile.major,
+        graduation_year: profile.graduationYear ? parseInt(profile.graduationYear) : null,
+        github_url: profile.github,
+        linkedin_url: profile.linkedin,
+        portfolio_url: profile.portfolio,
+      });
+      if (error) {
+        console.error("Error saving profile:", error);
+        alert("Failed to save profile");
+      } else {
+        setIsEditing(false);
+      }
+    } catch (error) {
+      console.error("Error:", error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <DashboardLayout role="student">
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="w-8 h-8 animate-spin text-accent" />
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout role="student">
@@ -34,14 +111,15 @@ export default function StudentProfile() {
             <p className="text-secondary/60">Manage your profile information</p>
           </div>
           <Button
-            onClick={() => setIsEditing(!isEditing)}
+            onClick={() => isEditing ? handleSave() : setIsEditing(true)}
             variant={isEditing ? "primary" : "secondary"}
             className="flex items-center gap-2"
+            disabled={isSaving}
           >
             {isEditing ? (
               <>
-                <Save className="w-4 h-4" />
-                Save Changes
+                {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                {isSaving ? "Saving..." : "Save Changes"}
               </>
             ) : (
               <>
@@ -83,14 +161,14 @@ export default function StudentProfile() {
           </GlassCard>
         </motion.div>
 
-        {/* Contact Information */}
+        {/* Contact & Education */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
           <GlassCard className="p-6">
-            <h3 className="text-lg font-semibold text-secondary mb-4">Contact Information</h3>
+            <h3 className="text-lg font-semibold text-secondary mb-4">Contact & Education</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               {isEditing ? (
                 <>
@@ -99,33 +177,43 @@ export default function StudentProfile() {
                     leftIcon={<Mail className="w-4 h-4" />}
                     value={profile.email}
                     onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+                    disabled
                   />
                   <Input
-                    label="Phone"
-                    leftIcon={<Phone className="w-4 h-4" />}
-                    value={profile.phone}
-                    onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                    label="University"
+                    leftIcon={<GraduationCap className="w-4 h-4" />}
+                    value={profile.university}
+                    onChange={(e) => setProfile({ ...profile, university: e.target.value })}
                   />
                   <Input
-                    label="Location"
-                    leftIcon={<MapPin className="w-4 h-4" />}
-                    value={profile.location}
-                    onChange={(e) => setProfile({ ...profile, location: e.target.value })}
+                    label="Major"
+                    value={profile.major}
+                    onChange={(e) => setProfile({ ...profile, major: e.target.value })}
+                  />
+                  <Input
+                    label="Graduation Year"
+                    type="number"
+                    value={profile.graduationYear}
+                    onChange={(e) => setProfile({ ...profile, graduationYear: e.target.value })}
                   />
                 </>
               ) : (
                 <>
                   <div className="flex items-center gap-3 text-secondary/80">
                     <Mail className="w-5 h-5 text-accent" />
-                    <span>{profile.email}</span>
+                    <span>{profile.email || "Not set"}</span>
                   </div>
                   <div className="flex items-center gap-3 text-secondary/80">
-                    <Phone className="w-5 h-5 text-accent" />
-                    <span>{profile.phone}</span>
+                    <GraduationCap className="w-5 h-5 text-accent" />
+                    <span>{profile.university || "Not set"}</span>
                   </div>
                   <div className="flex items-center gap-3 text-secondary/80">
-                    <MapPin className="w-5 h-5 text-accent" />
-                    <span>{profile.location}</span>
+                    <span className="text-secondary/60">Major:</span>
+                    <span>{profile.major || "Not set"}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-secondary/80">
+                    <span className="text-secondary/60">Class of:</span>
+                    <span>{profile.graduationYear || "Not set"}</span>
                   </div>
                 </>
               )}

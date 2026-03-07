@@ -95,19 +95,19 @@ export default function StudentDashboard() {
             setApplications(apps as ApplicationWithDetails[]);
           }
 
-          // Fetch progress tasks for active assignments
-          const { data: assignments } = await supabase
-            .from("assignments")
+          // Fetch progress tasks via accepted/completed applications → progress_tracker
+          const { data: acceptedApps } = await supabase
+            .from("applications")
             .select("id")
             .eq("student_id", profile.id)
-            .eq("status", "active") as any;
+            .in("status", ["accepted", "completed"]) as any;
 
-          if (assignments && assignments.length > 0) {
-            const assignmentIds = assignments.map((a: any) => a.id);
+          if (acceptedApps && acceptedApps.length > 0) {
+            const appIds = acceptedApps.map((a: any) => a.id);
             const { data: tasks } = await supabase
               .from("progress_tracker")
-              .select("*")
-              .in("assignment_id", assignmentIds) as any;
+              .select("id, is_approved, status")
+              .in("application_id", appIds) as any;
 
             if (tasks) {
               setProgressTasks(tasks);
@@ -150,6 +150,11 @@ export default function StudentDashboard() {
     };
 
     fetchDashboardData();
+
+    // Re-fetch when window regains focus (e.g. student switches back from company tab)
+    const onFocus = () => fetchDashboardData();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
   }, []);
 
   const overallProgress = calculateProgress(progressTasks);

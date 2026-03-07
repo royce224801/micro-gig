@@ -17,6 +17,7 @@ import {
   ChevronLeft,
   Building2,
   ClipboardCheck,
+  ClipboardList,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,7 @@ const studentNavItems = [
   { href: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/student/gigs", label: "Browse Gigs", icon: Briefcase },
   { href: "/student/applications", label: "Applications", icon: ClipboardCheck },
+  { href: "/student/assignments", label: "Assignments", icon: ClipboardList },
   { href: "/student/certificates", label: "Certificates", icon: Award },
   { href: "/student/messages", label: "Messages", icon: MessageSquare },
   { href: "/student/profile", label: "Profile", icon: User },
